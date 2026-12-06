@@ -51,11 +51,11 @@ At the end of this guide well have the following components configured:
 6. Set the `App Name` to a desired name that indicate which Leaf Teleport tenant this would be.
 7. Set the `SP Entity ID / Audience URI` to match the `spec.acs` of the Auth Connector
 8. Repeat the same value for `ACS URL / SP SSO URL` field as well
-9. Add any desired `Add Labels` for RBAC control.
+9. Add any desired labels in the `Add Labels` section for RBAC control.
 10. Populate the `Attribute mapping` to pass user traits to the **Leaf** tenant.
-    1. Ste the `Attribute Name` to the desired traits key for **Leaf** tenant.
+    1. Set the `Attribute Name` to the desired trait key for **Leaf** tenant.
     2. Set the `Attribute Name Format` to `unspecified`
-    3. Set the `Attribute Value` to corresponding **Root** tenant trait using this format `user.spec.traits.<trait-key>`.
+    3. Set the `Attribute Value` to corresponding **Root** tenant trait key using the following format `user.spec.traits.<trait-key>`.
     > Attribute Name: `logins`<br/>Attribute Name Format: `unspecified`<br/>Attribute Value: `user.spec.traits.logins`
 11. Once all attributes are mapped, click Finish to create the SAML Application.
 
