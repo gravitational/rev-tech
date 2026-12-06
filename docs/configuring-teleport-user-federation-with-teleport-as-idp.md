@@ -35,10 +35,10 @@ At the end of this guide well have the following components configured:
 10. Add `spec.entity_descriptor_url` to point to the **Root** tenant `https://<cluster-url>/enterprise/saml-idp/metadata`.
     > Replace `<cluster-url>` with **Root** tenant domain name. <br/>This will dynamically populate the `spec.entity_descriptor` during the creation process
 11. Add `spec.allow_idp_initiated` and set to `true` to allow **Root** tenant to initiate the login process.
-    > [!WARNING]
-    > **This feature is potentially unsafe and should be used with caution.**<br/>Enabling IdP-initiated login comes with notable security risks such as:
-    > - Possibility of replay attacks on the SAML payload giving an attacker a secret web session
-    > - Increased risk of session hijacking and impersonation attacks based on intercepting SAML communications
+   > [!WARNING] 
+   > **This feature is potentially unsafe and should be used with caution.**<br/>Enabling IdP-initiated login comes with notable security risks such as:
+   > - Possibility of replay attacks on the SAML payload giving an attacker a secret web session
+   > - Increased risk of session hijacking and impersonation attacks based on intercepting SAML communications
 12. Finally click Save Changes
 
 ## Enroll new SAML Application
