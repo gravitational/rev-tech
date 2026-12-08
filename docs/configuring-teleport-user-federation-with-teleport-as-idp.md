@@ -3,23 +3,23 @@
 > [!CAUTION]
 > Please note that this repository was developed for testing environments and should not be used as is in your production environment. It is intended to serve as a reference or example. Use at your own risk; no support or warranty provided.
 
-This guide covers how to configure a Teleport Tenant (**Root**) to act as the IdP source to another Teleport Tenant (**Leaf**).
+This guide covers how to configure a Teleport Tenant (**Parent**) to act as the IdP source to another Teleport Tenant (**Child**).
 
 Goal is to provide an alternative approach to Trusted Cluster setup with less overhead.
-At the end of this guide well have the following components configured:
-- Configure a SAML Auth Connectors in the **Leaf** tenant
-- Map **Root** tenant's user permission to the federated user
-- Configure SAML Application in the **Root** tenant to allow user authentication.
+At the end of this guide we'll have the following components configured:
+- A SAML Auth Connectors in the **Child** tenant.
+- Map **Parent** tenant's user permission to the federated user of the **Child** tenant.
+- A SAML Application in the **Parent** tenant to allow user authentication.
 
 > [!WARNING]
 > This is NOT a 1:1 replacement of Trusted Cluster and meant to facilitate user provisioning based on another Teleport tenant.
 > Key difference is that a user must have direct access to both tenants.
 
 ## Prerequisites
-- Administrative access to both Teleport tenants (**Root** & **Leaf**)
+- Administrative access to both Teleport tenants (**Parent** & **Child**)
 
 ## Auth Connector Setup
-1. Start by login into the **Leaf** tenant as an administrator
+1. Start by login into the **Child** tenant as an administrator
 2. Navigate to `Zero Trust Access` and select `Auth Connectors`
 3. Once in the Auth Connectors page, click the `Add Auth Connector` in the top right corner.
 4. Select `SAML Connector` option from the Select an Auth Connector to set up
@@ -27,14 +27,14 @@ At the end of this guide well have the following components configured:
 6. Update the `spec.display` to be user-friendly name to show on the login page
 7. Update the `spec.acs` to substitute the following:
    > This will be referenced in `SP Entity ID / Audience URI` field of SAML Application configuration
-   1. Replace `<cluster-url>` with **Leaf** tenant domain name.
+   1. Replace `<cluster-url>` with **Child** tenant domain name.
    2. Replace `new_saml_connector` at the end of the line to match `metadata.name`
-8. Update the `spec.attributes_to_roles` to map desired **Root** roles to **Leaf** roles
+8. Update the `spec.attributes_to_roles` to map desired **Parent** roles to **Child** roles
     > Ensure to use `urn:oid:1.3.6.1.4.1.5923.1.1.1.1` as the `name` field value.
 9. Delete the prefilled `spec.entity_descriptor`. This will be populated using next step.
-10. Add `spec.entity_descriptor_url` to point to the **Root** tenant `https://<cluster-url>/enterprise/saml-idp/metadata`.
-    > Replace `<cluster-url>` with **Root** tenant domain name. <br/>This will dynamically populate the `spec.entity_descriptor` during the creation process
-11. Add `spec.allow_idp_initiated` and set to `true` to allow **Root** tenant to initiate the login process.
+10. Add `spec.entity_descriptor_url` to point to the **Parent** tenant `https://<cluster-url>/enterprise/saml-idp/metadata`.
+    > Replace `<cluster-url>` with **Parent** tenant domain name. <br/>This will dynamically populate the `spec.entity_descriptor` during the creation process
+11. Add `spec.allow_idp_initiated` and set to `true` to allow **Parent** tenant to initiate the login process.
    > [!WARNING] 
    > **This feature is potentially unsafe and should be used with caution.**<br/>Enabling IdP-initiated login comes with notable security risks such as:
    > - Possibility of replay attacks on the SAML payload giving an attacker a secret web session
@@ -42,20 +42,20 @@ At the end of this guide well have the following components configured:
 12. Finally click Save Changes
 
 ## Enroll new SAML Application
-1. Login into the **Root** tenant as an administrator
+1. Login into the **Parent** tenant as an administrator
 2. Click Enroll New Resource in the top right corner.
    > Alternatively click `Add New` in the bottom of left navigation panel
 3. Search for `SAML Application` in the Enroll a New Resource page
 4. Select the `SAML Application (Generic)` option from the results
 5. Scroll down and click `Next`
-6. Set the `App Name` to a desired name that indicate which Leaf Teleport tenant this would be.
+6. Set the `App Name` to a desired name that indicate which Child Teleport tenant this would be.
 7. Set the `SP Entity ID / Audience URI` to match the `spec.acs` of the Auth Connector
 8. Repeat the same value for `ACS URL / SP SSO URL` field as well
 9. Add any desired labels in the `Add Labels` section for RBAC control.
-10. Populate the `Attribute mapping` to pass user traits to the **Leaf** tenant.
-    1. Set the `Attribute Name` to the desired trait key for **Leaf** tenant.
+10. Populate the `Attribute mapping` to pass user traits to the **Child** tenant.
+    1. Set the `Attribute Name` to the desired trait key for **Child** tenant.
     2. Set the `Attribute Name Format` to `unspecified`
-    3. Set the `Attribute Value` to corresponding **Root** tenant trait key using the following format `user.spec.traits.<trait-key>`.
+    3. Set the `Attribute Value` to corresponding **Parent** tenant trait key using the following format `user.spec.traits.<trait-key>`.
     > Attribute Name: `logins`<br/>Attribute Name Format: `unspecified`<br/>Attribute Value: `user.spec.traits.logins`
 11. Once all attributes are mapped, click Finish to create the SAML Application.
 
@@ -64,38 +64,38 @@ At the end of this guide well have the following components configured:
 ### Terraform
 
 ```terraform
-variable "root_tenant" {
-  description = "Root Teleport tenant domain"
+variable "parent_tenant" {
+  description = "Parent Teleport tenant domain"
   type = string
 
   validation {
     condition = (
-    length(var.root_tenant) <= 253 &&
+    length(var.parent_tenant) <= 253 &&
     can(regex(
       "^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}$",
-      var.root_tenant
+      var.parent_tenant
     ))
     )
-    error_message = "The value must be a domain name, for example root.example.com. Do not use http://, https://, a port (:8080), or a path (/page)."
+    error_message = "The value must be a domain name, for example parent.example.com. Do not use http://, https://, a port (:8080), or a path (/page)."
   }
 }
-variable "leaf_tenant" {
-  description = "Leaf Teleport tenant domain"
+variable "child_tenant" {
+  description = "Child Teleport tenant domain"
   type = string
 
   validation {
     condition = (
-    length(var.leaf_tenant) <= 253 &&
+    length(var.child_tenant) <= 253 &&
     can(regex(
       "^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}$",
-      var.leaf_tenant
+      var.child_tenant
     ))
     )
-    error_message = "The value must be a domain name, for example leaf.example.com. Do not use http://, https://, a port (:8080), or a path (/page)."
+    error_message = "The value must be a domain name, for example child.example.com. Do not use http://, https://, a port (:8080), or a path (/page)."
   }
 }
 variable "saml_app_name" {
-  description = "Name of the SAML app shows in the Teleport Console, for example Leaf"
+  description = "Name of the SAML app shows in the Teleport Console, for example Child"
 }
 variable "saml_connector" {
   description = "SAML connector configuration"
@@ -110,7 +110,7 @@ variable "saml_connector" {
   }
 }
 variable "allow_idp_initiated" {
-  description = "Enable the Root tenant to initiate a login process without having to click the SSO button on the Leaf tenant"
+  description = "Enable the Root tenant to initiate a login process without having to click the SSO button on the Child tenant"
   default     = true
 }
 variable "tsh_dir" {
@@ -130,20 +130,20 @@ terraform {
 }
 
 provider "teleport" {
-  addr         = "${var.root_tenant}:443"
-  profile_name = var.root_tenant
+  addr         = "${var.parent_tenant}:443"
+  profile_name = var.parent_tenant
   profile_dir  = pathexpand(var.tsh_dir)
 }
 
 provider "teleport" {
-  alias        = "leaf"
-  addr         = "${var.leaf_tenant}:443"
-  profile_name = var.leaf_tenant
+  alias        = "child"
+  addr         = "${var.child_tenant}:443"
+  profile_name = var.child_tenant
   profile_dir  = pathexpand(var.tsh_dir)
 }
 
 resource "teleport_saml_connector" "connector" {
-  provider = teleport.leaf
+  provider = teleport.child
   version = "v2"
 
   metadata = {
@@ -184,8 +184,8 @@ resource "teleport_saml_connector" "connector" {
       },
     ]
 
-    acs                   = "https://${var.leaf_tenant}/v1/webapi/saml/acs/${var.saml_connector.name}"
-    entity_descriptor_url = "https://${var.root_tenant}/enterprise/saml-idp/metadata"
+    acs                   = "https://${var.child_tenant}/v1/webapi/saml/acs/${var.saml_connector.name}"
+    entity_descriptor_url = "https://${var.parent_tenant}/enterprise/saml-idp/metadata"
   }
 }
 
