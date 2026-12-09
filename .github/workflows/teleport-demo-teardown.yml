@@ -92,10 +92,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
+      # Install a pinned Terraform release and verify it against a checksum committed here, instead
+      # of hashicorp/setup-terraform, which does not verify a checksum.
+      # When bumping TERRAFORM_VERSION, review and update both checksums.
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
-        with:
-          terraform_version: "~1.6"
+        env:
+          TERRAFORM_VERSION: "1.6.6"
+          TERRAFORM_SHA256_AMD64: d117883fd98b960c5d0f012b0d4b21801e1aea985e26949c2d1ebb39af074f00
+          TERRAFORM_SHA256_ARM64: 4066567f4ba031036d9b14c1edb85399aac1cfd6bbec89cdd8c26199adb2793b
+        run: |
+          case "${RUNNER_ARCH}" in
+            X64) arch=amd64; sha256="${TERRAFORM_SHA256_AMD64}" ;;
+            ARM64) arch=arm64; sha256="${TERRAFORM_SHA256_ARM64}" ;;
+            *) echo "Unsupported runner architecture: ${RUNNER_ARCH}" >&2; exit 1 ;;
+          esac
+          archive="terraform_${TERRAFORM_VERSION}_linux_${arch}.zip"
+          cd "${RUNNER_TEMP}"
+          curl -fsSLO "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/${archive}"
+          echo "${sha256}  ${archive}" | sha256sum -c --strict -
+          mkdir -p terraform-bin
+          unzip -q -o "${archive}" terraform -d terraform-bin
+          echo "${RUNNER_TEMP}/terraform-bin" >> "${GITHUB_PATH}"
+          "${RUNNER_TEMP}/terraform-bin/terraform" version
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@ff717079ee2060e4bcee96c4779b553acc87447c # v4
