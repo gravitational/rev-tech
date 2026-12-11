@@ -1,0 +1,19 @@
+name: Setup Terraform
+description: >
+  Download and install a pinned Terraform release for Linux, verifying the
+  archive against a SHA-256 checksum committed in this action.
+
+inputs:
+  version:
+    description: "Pinned Terraform version to install (must exist in checksums.sha256)"
+    required: false
+    default: "1.17.3"
+
+runs:
+  using: composite
+  steps:
+    - name: Download, verify, and install Terraform
+      shell: bash
+      env:
+        TERRAFORM_VERSION: ${{ inputs.version }}
+      run: '"${GITHUB_ACTION_PATH}/install.sh"'

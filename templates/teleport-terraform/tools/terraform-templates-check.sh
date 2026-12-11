@@ -80,7 +80,7 @@ while IFS= read -r dir; do
   echo "-- ${dir##*/}"
   if [[ "${SKIP_TERRAFORM_INIT:-}" != "1" ]]; then
     # Init per template so validate can resolve providers and modules.
-    (cd "${dir}" && terraform init -backend=false -upgrade=false)
+    (cd "${dir}" && terraform init -backend=false -lockfile=readonly)
   fi
   (cd "${dir}" && terraform validate)
 done <<< "${template_dirs}"
@@ -105,7 +105,7 @@ else
     [[ -z "${dir}" ]] && continue
     echo "-- ${dir##*/}"
     if [[ "${SKIP_TERRAFORM_INIT:-}" != "1" ]]; then
-      (cd "${dir}" && terraform init -backend=false -upgrade=false)
+      (cd "${dir}" && terraform init -backend=false -lockfile=readonly)
     fi
     (cd "${dir}" && terraform test)
   done <<< "${test_module_dirs}"

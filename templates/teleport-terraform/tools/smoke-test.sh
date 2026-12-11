@@ -103,7 +103,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Use a local backend for smoke tests and avoid touching remote state.
-(cd "${workdir}" && terraform init -backend=false)
+(cd "${workdir}" && terraform init -backend=false -lockfile=readonly)
 (cd "${workdir}" && terraform plan -input=false)
 (cd "${workdir}" && terraform apply -auto-approve)
 

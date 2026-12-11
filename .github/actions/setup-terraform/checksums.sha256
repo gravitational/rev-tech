@@ -1,0 +1,9 @@
+# Committed SHA-256 checksums for pinned Terraform release archives.
+# Source: https://releases.hashicorp.com/terraform/<version>/terraform_<version>_SHA256SUMS
+# When adding or updating a version, review the release and include both Linux architectures.
+
+c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510  terraform_1.17.3_linux_amd64.zip
+f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db  terraform_1.17.3_linux_arm64.zip
+
+d117883fd98b960c5d0f012b0d4b21801e1aea985e26949c2d1ebb39af074f00  terraform_1.6.6_linux_amd64.zip
+4066567f4ba031036d9b14c1edb85399aac1cfd6bbec89cdd8c26199adb2793b  terraform_1.6.6_linux_arm64.zip
