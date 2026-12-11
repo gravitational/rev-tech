@@ -151,7 +151,7 @@ jobs:
 
               # -reconfigure: the same working directory is re-initialized with a
               # different backend key for every profile/env iteration.
-              if ! terraform -chdir="${workdir}" init -input=false -reconfigure ${init_args}; then
+              if ! terraform -chdir="${workdir}" init -input=false -reconfigure -lockfile=readonly ${init_args}; then
                 echo "::warning::init failed for ${label} — skipping"
                 skipped+=("${label}")
                 echo "::endgroup::"

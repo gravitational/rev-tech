@@ -166,7 +166,7 @@ jobs:
             init_args="-backend=false"
           fi
 
-          terraform -chdir="${workdir}" init -input=false ${init_args}
+          terraform -chdir="${workdir}" init -input=false -lockfile=readonly ${init_args}
           terraform -chdir="${workdir}" "${action}" -auto-approve -input=false -var-file="${preset}"
 
       - name: Summary
