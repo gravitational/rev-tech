@@ -1,6 +1,5 @@
 # Terraform local state and cache — never commit these
 .terraform/
-.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 
