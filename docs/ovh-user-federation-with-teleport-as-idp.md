@@ -35,7 +35,7 @@ At the end of this guide we'll have the following components configured:
    > <img src="assets/ovh-step-3.png" alt=""/>
    > </details>
 4. Populate the SSO configuration fields as shows below and click **Add**
-   > - Set **User attribute name** to `user`
+   > - Set **User attribute name** to `subject`
    > - Set **Group attribute name** to `groups`
    > - Set **XML metadata** to the content of the downloaded metadata file
    > - Enable **Sign SAMLv2 requests**
