@@ -110,14 +110,14 @@ At the end of this guide we'll have the following components configured:
 By default, Teleport sends the user's browser to the designated URL of ACS response.
 OVH SSO requires users to enter the account NIC handle as the **Account ID or email address** to trigger SSO process.
 ![ovh-landing-pad.png](assets/ovh-landing-zone.png)
-TTo copy this behavior, set launch_urls so Teleport opens the sign-in page with the NIC handle already filled in. 
+To copy this behavior, set launch_urls so Teleport opens the sign-in page with the NIC handle already filled in. 
 1. Start by downloading the SAML Application configuration from the Teleport tenant
    > `tctl get saml_idp_service_provider/<app-name> > ovh.yaml` *(step 6 above)*
 2. Add the `launch_urls` to include the below URL pattern
    > `https://www.ovh.com/auth/?action=connect&account=<NIC handle>/idp`
    > Query parameters:
    > - **account**: SSO trigger which consist of Customer ID (NIC handle) to trigger the SSO process `/idp`
-   > - **action**: Automatically login button on page load
+   > - **action**: Automatically trigger login button on page load
    > ```shell
    > yq -i '.spec.launch_urls = ["https://www.ovh.com/auth/?action=connect&account=<NIC handle>/idp"]' ovh.yaml
    > ```
